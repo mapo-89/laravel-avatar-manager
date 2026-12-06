@@ -68,7 +68,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   RELEASE_SHA: ${{ steps.plan.outputs.sha }}
               run: |
-                  result="$(gh run list --workflow main.yml --commit "$RELEASE_SHA" --branch main --event push --limit 1 --json status,conclusion --jq '.[0] | .status == "completed" and .conclusion == "success"')"
+                  result="$(gh run list --workflow main.yml --commit "$RELEASE_SHA" --branch main --event push --limit 100 --json number,status,conclusion --jq 'sort_by(.number) | last | .status == "completed" and .conclusion == "success"')"
                   if [ "$result" != true ]; then
                       echo 'The latest run-tests push workflow must succeed for this exact main commit.'
                       exit 1

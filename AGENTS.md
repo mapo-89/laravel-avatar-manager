@@ -18,7 +18,7 @@ to be squashed. Both kinds of work may be mixed. Ordinary work commits do not
 update version metadata or CHANGELOG.md. Once the intended release scope is
 complete, validate the exact implementation commit through a draft release PR.
 Only after all configured CI workflows are green, run
-`node .release/branches.mjs prepare` once. Ready PRs still require a prepared tip
+authorize preparation through `release-ready` once. Ready PRs still require a prepared tip
 and fresh checks; do not create version commits during CI troubleshooting.
 If more commits follow preparation, defer the refresh until the release scope is
 complete again, then rerun prepare and checks before merging the release PR.
@@ -49,3 +49,20 @@ just to satisfy an update. Compatibility breaks require an explicit major releas
 Collect dependency updates with the other work; prepare once when the release
 scope is complete, refreshing only at finalization if later commits were added.
 No bot commit authorizes a release.
+
+## Label-driven release preparation
+
+When `branch_workflow.prepare_label` is configured, authorize final version
+preparation with `release-ready` and the exact configured label ID. Release notes
+are generated automatically from categorized commits; do not create a separate
+notes file. Approve the final implementation commit only after successful CI.
+Do not silently substitute manual preparation when the workflow fails. Further
+implementation commits require renewed approval. After the version commit,
+mark the PR ready for review and wait for fresh CI. Merging, publication and
+deployment require separate, explicit authorization.
+
+## Metadata-only release CI
+
+Keep CI self-contained and public. The local release check may use the short
+path only with exact verified metadata and successful source PR CI. Preserve
+all package runtime checks and the aggregate CI gate.
